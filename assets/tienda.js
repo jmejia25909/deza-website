@@ -89,88 +89,128 @@ function ficha(seccion) {
   });
 }
 
+// Franja de publicidad. El sitio es estático: las fechas se vuelven a comprobar aquí con la hora de Ecuador.
+// No cuenta clics ni guarda nada en el navegador.
+function hoyEcuador() {
+  return new Date(Date.now() - 5 * 60 * 60 * 1000).toISOString().slice(0, 10); // UTC-5, sin horario de verano
+}
+
 function publicidad(seccion) {
-  const anuncios = [...seccion.querySelectorAll("[data-anuncio]")];
-  const dialogo = seccion.querySelector("dialog");
-  if (dialogo) {
-    anuncios.filter((anuncio) => anuncio.dataset.mensaje).forEach((anuncio) => anuncio.addEventListener("click", () => {
-      dialogo.querySelector("[data-texto-anuncio]").textContent = anuncio.dataset.mensaje;
-      dialogo.showModal();
-    }));
+  const marco = seccion.querySelector("[data-marco]");
+  const hoy = hoyEcuador();
+  const todas = [...seccion.querySelectorAll("[data-anuncio]")];
+  const todosPuntos = [...seccion.querySelectorAll("[data-punto]")];
+  todas.forEach((diapo, i) => {
+    const { inicio, fin } = diapo.dataset;
+    if (inicio > hoy || (fin && fin < hoy)) {
+      diapo.remove();
+      todosPuntos[i]?.remove();
+    }
+  });
+  const diapos = todas.filter((d) => d.isConnected);
+  const puntos = todosPuntos.filter((p) => p.isConnected);
+  if (!diapos.length) {
+    seccion.hidden = true;
+    return;
   }
-  if (anuncios.length < 2) return;
+  seccion.hidden = false;
+  diapos.forEach((diapo, i) => {
+    const etiqueta = diapo.getAttribute("aria-label").replace(/^Anuncio \d+ de \d+/, `Anuncio ${i + 1} de ${diapos.length}`);
+    diapo.setAttribute("aria-label", etiqueta);
+  });
+  if (diapos.length === 1) { // un solo anuncio: quieto y sin controles
+    seccion.querySelectorAll("[data-anterior], [data-siguiente], [data-controles]").forEach((c) => c.remove());
+    diapos[0].hidden = false;
+    diapos[0].querySelector("img").loading = "eager";
+    return;
+  }
 
   const pausa = seccion.querySelector("[data-pausa]");
   const movimiento = matchMedia("(prefers-reduced-motion: reduce)");
-  const clave = "deza-anuncio-inicial";
-  let indice;
-  function elegirInicio() {
-    const previo = indice;
-    indice = Math.floor(Math.random() * anuncios.length);
-    try {
-      const guardado = sessionStorage.getItem(clave);
-      if (String(indice) === guardado) {
-        indice = (indice + 1 + Math.floor(Math.random() * (anuncios.length - 1))) % anuncios.length;
-      }
-      sessionStorage.setItem(clave, String(indice));
-    } catch {
-      if (previo === indice) indice = (indice + 1) % anuncios.length;
-    }
-    mostrar();
-  }
+  let indice = Math.floor(Math.random() * diapos.length); // empieza por uno al azar en cada visita
   let pausado = false;
   let cursor = false;
   let temporizador;
 
-  function mostrar() {
-    anuncios.forEach((anuncio, i) => { anuncio.hidden = i !== indice; });
-    seccion.querySelector("[data-posicion]").textContent = `${indice + 1} de ${anuncios.length}`;
+  function mostrar(nuevo, direccion = 0) {
+    indice = (nuevo + diapos.length) % diapos.length;
+    diapos.forEach((diapo, i) => {
+      const visible = i === indice;
+      diapo.hidden = !visible;
+      diapo.classList.remove("fr-izq", "fr-der");
+      if (visible) {
+        diapo.querySelector("img").loading = "eager";
+        if (direccion && !movimiento.matches) {
+          void diapo.offsetWidth;
+          diapo.classList.add(direccion > 0 ? "fr-der" : "fr-izq");
+        }
+      }
+    });
+    puntos.forEach((punto, i) => {
+      if (i === indice) punto.setAttribute("aria-current", "true");
+      else punto.removeAttribute("aria-current");
+    });
+  }
+  function detenido() {
+    return pausado || cursor || movimiento.matches || document.hidden || seccion.contains(document.activeElement);
   }
   function programar() {
     clearTimeout(temporizador);
-    if (pausado || cursor || seccion.contains(document.activeElement) || movimiento.matches || document.hidden) return;
-    temporizador = setTimeout(() => avanzar(1), 6000);
+    marco.setAttribute("aria-live", detenido() ? "polite" : "off");
+    if (!detenido()) temporizador = setTimeout(() => { mostrar(indice + 1, 1); programar(); }, 6000);
   }
-  function avanzar(paso) {
-    indice = (indice + paso + anuncios.length) % anuncios.length;
-    mostrar();
+  function ir(nuevo, direccion) {
+    mostrar(nuevo, direccion);
     programar();
   }
   function actualizarPausa() {
-    const detenido = pausado || movimiento.matches;
-    const texto = movimiento.matches ? "Rotación desactivada por movimiento reducido" :
-      pausado ? "Reanudar anuncios" : "Pausar anuncios";
+    const texto = movimiento.matches ? "Rotación desactivada por movimiento reducido"
+      : pausado ? "Reanudar anuncios" : "Pausar anuncios";
     pausa.disabled = movimiento.matches;
-    pausa.title = texto;
     pausa.setAttribute("aria-label", texto);
-    pausa.querySelector("[data-icono-pausa]").hidden = detenido;
-    pausa.querySelector("[data-icono-reanudar]").hidden = !detenido;
+    pausa.title = texto;
+    pausa.querySelector("[data-icono-pausa]").hidden = pausado || movimiento.matches;
+    pausa.querySelector("[data-icono-reanudar]").hidden = !(pausado || movimiento.matches);
     programar();
   }
-  seccion.querySelector("[data-anterior]").addEventListener("click", () => avanzar(-1));
-  seccion.querySelector("[data-siguiente]").addEventListener("click", () => avanzar(1));
-  pausa.addEventListener("click", () => {
-    pausado = !pausado;
-    actualizarPausa();
+
+  seccion.querySelector("[data-anterior]").addEventListener("click", () => ir(indice - 1, -1));
+  seccion.querySelector("[data-siguiente]").addEventListener("click", () => ir(indice + 1, 1));
+  puntos.forEach((punto, i) => punto.addEventListener("click", () => ir(i, Math.sign(i - indice))));
+  pausa.addEventListener("click", () => { pausado = !pausado; actualizarPausa(); });
+  seccion.addEventListener("keydown", (evento) => {
+    if (evento.key === "ArrowLeft" || evento.key === "ArrowRight") {
+      evento.preventDefault();
+      ir(indice + (evento.key === "ArrowRight" ? 1 : -1), evento.key === "ArrowRight" ? 1 : -1);
+    }
   });
-  seccion.addEventListener("pointerenter", (evento) => {
-    if (evento.pointerType !== "touch") cursor = true;
-    programar();
-  });
-  seccion.addEventListener("pointerleave", () => {
-    cursor = false;
-    programar();
-  });
+  // Deslizar con el dedo: cambia de anuncio sin abrir el enlace.
+  let toque = null;
+  let anularClic = false;
+  marco.addEventListener("touchstart", (e) => { toque = { x: e.touches[0].clientX, y: e.touches[0].clientY }; }, { passive: true });
+  marco.addEventListener("touchend", (e) => {
+    if (!toque) return;
+    const dx = e.changedTouches[0].clientX - toque.x;
+    const dy = e.changedTouches[0].clientY - toque.y;
+    toque = null;
+    if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.2) {
+      anularClic = true;
+      setTimeout(() => { anularClic = false; }, 400);
+      ir(indice + (dx < 0 ? 1 : -1), dx < 0 ? 1 : -1);
+    }
+  }, { passive: true });
+  marco.addEventListener("click", (e) => {
+    if (anularClic && e.target.closest("a")) { e.preventDefault(); anularClic = false; }
+  }, true);
+  seccion.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse") { cursor = true; programar(); } });
+  seccion.addEventListener("pointerleave", () => { cursor = false; programar(); });
   seccion.addEventListener("focusin", programar);
   seccion.addEventListener("focusout", () => queueMicrotask(programar));
   movimiento.addEventListener("change", actualizarPausa);
   document.addEventListener("visibilitychange", programar);
   window.addEventListener("pagehide", () => clearTimeout(temporizador));
-  window.addEventListener("pageshow", (evento) => {
-    if (evento.persisted) elegirInicio();
-    programar();
-  });
-  elegirInicio();
+  window.addEventListener("pageshow", (e) => { if (e.persisted) mostrar(Math.floor(Math.random() * diapos.length)); programar(); });
+  mostrar(indice);
   actualizarPausa();
 }
 

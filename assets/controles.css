@@ -78,41 +78,64 @@
 .app .band.s0 { padding-top: 0; }
 .app .aviso-demo + .band:not(.con) { padding-top: 20px; }
 .app .bus.bd { min-width: 0; }
-.app .ad {
-  display: grid;
-  height: auto;
-  min-height: 176px;
-  width: 100%;
-  visibility: visible;
-  font: inherit;
-}
-.app .ad .ai { position: relative; min-height: 176px; }
-.app .ad .ai img { position: absolute; inset: 0; }
-.app .ad .at { padding-block: 14px; }
-.app .ad .at em { background: var(--orange); border-color: transparent; color: var(--sobre-color); }
-.app .pub .pt { min-height: 44px; }
-.app .controles-publicidad [data-pausa] span { display: flex; }
-.app .demo-anuncio { border: 0; color: var(--ink); padding-top: 18px; }
-.app .demo-anuncio::backdrop { background: rgb(var(--rgb-oscuro) / 0.63); }
-.app .demo-anuncio form { align-self: end; }
-@media (prefers-reduced-motion: no-preference) {
-  .pub:has(.controles-publicidad) .ad:not([hidden]) { animation: deslizar .4s ease-out; }
-  @keyframes deslizar {
-    from { opacity: .5; transform: translateX(20px); }
-    to { opacity: 1; transform: translateX(0); }
-  }
-}
 @media (max-width: 860px) {
   .app .conbar, .app .ficha { scroll-margin-bottom: 84px; }
   .app .bar { padding-bottom: max(10px, env(safe-area-inset-bottom)); }
   .app .aviso-demo + .band:not(.con) { padding-top: 8px; }
   .app .foto-dialogo .cx { top: 10px; right: 10px; }
   .app .btn { white-space: normal; text-align: center; }
-  .app .ad, .app .ad .ai { min-height: 158px; }
-  .app .demo-anuncio { width: min(520px, calc(100% - 32px)); border-radius: 24px; }
 }
 @media (max-width: 380px) {
   .fg { grid-template-columns: 1fr; }
   .can { width: fit-content; }
   .app .bar .btn { padding-inline: 8px; }
+}
+/* Franja de publicidad (solo portada): 5:1 en computadora y 6:7 hasta 860 px; la caja tiene la medida
+   final antes de que cargue la imagen, así la página no salta. La imagen nunca se recorta. */
+.app .franja { padding: 24px var(--g) 4px; }
+.app .fr-cab { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; min-height: 28px; margin-bottom: 6px; }
+.app .fr-tit { font-size: 14px; font-weight: 600; color: var(--mute); }
+.app .fr-previa { font-size: 13px; padding: 2px 10px; border-radius: 99px; background: var(--aviso); color: var(--pen-texto); }
+.app .fr-marco { position: relative; aspect-ratio: 5 / 1; overflow: hidden; border-radius: 20px; background: var(--field); touch-action: pan-y; box-shadow: var(--sombra); }
+.app .fr-dia, .app .fr-dia a, .app .fr-enl, .app .fr-dia picture, .app .fr-dia img { display: block; width: 100%; height: 100%; }
+/* Anuncio propio de DEZA: la imagen deja un hueco y el botón es real (posición medida con anuncio-deza/dibujar.cjs).
+   Tamaño en cqw: crece y se encoge con la franja igual que la imagen. */
+.app .fr-marco { container-type: inline-size; }
+.app .fr-dia { position: relative; }
+.app .fr-boton { position: absolute; left: 5.94%; top: 65.73%; display: inline-flex; align-items: center; gap: .45em;
+  font: 700 1.8125cqw/1 Figtree, sans-serif; padding: .62em 1.25em; border-radius: 999px; border: 0; white-space: nowrap;
+  background: #F0912D; color: #0A1F36; }
+.app .fr-boton svg { width: 1.15em; height: 1.15em; flex: none; }
+.app a .fr-boton { pointer-events: none; }
+.app a:hover .fr-boton { background: #E07F17; }
+.app .fr-boton[aria-disabled="true"] { background: #D3DBE3; color: #4A5868; cursor: not-allowed; }
+@media (max-width: 860px) {
+  .app .fr-boton { left: 8.33%; top: 85.11%; font-size: 4.26cqw; }
+}
+.app .fr-dia img { object-fit: contain; }
+.app .fr-dia a:focus-visible { outline-offset: -4px; border-radius: 20px; }
+.app .fr-flecha { width: 40px; height: 40px; border: 1px solid var(--borde); border-radius: 50%;
+  display: grid; place-items: center; background: var(--blanco); color: var(--navy); }
+.app .fr-flecha:hover, .app .fr-pausa:hover { border-color: var(--navy); }
+.app .fr-ant { order: 0; } .app .fr-puntos { order: 1; } .app .fr-pausa { order: 2; } .app .fr-sig { order: 3; }
+.app .fr-ctl { display: flex; justify-content: center; align-items: center; gap: 8px; margin-top: 10px; }
+.app .fr-puntos { display: flex; }
+.app .fr-punto { width: 32px; height: 32px; padding: 0; border: 0; background: none; display: grid; place-items: center; }
+.app .fr-punto::before { content: ""; width: 10px; height: 10px; border-radius: 99px; background: var(--borde); transition: width .2s; }
+.app .fr-punto[aria-current="true"]::before { width: 24px; background: var(--navy); }
+.app .fr-pausa { width: 32px; height: 32px; padding: 0; border: 1px solid var(--borde); border-radius: 50%; background: var(--blanco);
+  display: grid; place-items: center; color: var(--navy); }
+.app .fr-pausa span { display: flex; }
+.app .fr-pausa svg { width: 16px; height: 16px; }
+.app .fr-pausa:disabled { opacity: .5; cursor: default; }
+.app main .fr-nota { margin-top: 6px; font-size: 13px; line-height: 1.4; color: var(--mute); max-width: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .app .fr-der { animation: fr-entra-der .45s ease-out; }
+  .app .fr-izq { animation: fr-entra-izq .45s ease-out; }
+  @keyframes fr-entra-der { from { opacity: .4; transform: translateX(24px); } to { opacity: 1; transform: none; } }
+  @keyframes fr-entra-izq { from { opacity: .4; transform: translateX(-24px); } to { opacity: 1; transform: none; } }
+}
+@media (max-width: 860px) {
+  .app .franja { padding-top: 16px; }
+  .app .fr-marco { aspect-ratio: 6 / 7; border-radius: 16px; }
 }
