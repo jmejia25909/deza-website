@@ -1,0 +1,118 @@
+/* Ajustes para los controles nativos, el contenido variable y la navegación. */
+.app [hidden] { display: none !important; }
+.app dialog:not([open]) { display: none; }
+.app { overflow-wrap: anywhere; }
+.solo-lector {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.app .salto {
+  position: fixed;
+  top: -100px;
+  left: 12px;
+  z-index: 12;
+  background: var(--blanco);
+  color: var(--navy);
+  padding: 10px 16px;
+}
+.app .salto:focus { top: 12px; }
+.app :focus-visible { outline: 3px solid var(--foco); box-shadow: 0 0 0 2px var(--blanco); }
+.app main { scroll-margin-top: 90px; }
+.app :where(a, button, input, select, summary) { scroll-margin-block: 90px; }
+.app .nv a { white-space: nowrap; }
+.app .mmov { top: 68px; bottom: auto; border-bottom: 1px solid var(--line); box-shadow: 0 16px 32px rgb(var(--rgb-oscuro) / 0.16); }
+.bus .ib { position: absolute; left: 3px; top: 2px; color: var(--mute); }
+.bus input::placeholder { text-overflow: ellipsis; }
+.hl .tab { display: inline-flex; align-items: center; }
+.min { flex-wrap: wrap; }
+/* Modo «pronto»: aviso en lugar del botón de compra (no es un enlace). */
+.app .pronto {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  padding: 12px 18px;
+  border: 1px dashed var(--navy);
+  border-radius: 16px;
+  background: var(--field);
+  color: var(--navy);
+  font-weight: 600;
+}
+.app .pronto.xl { font-size: 18px; min-height: 56px; }
+.app .pronto svg { flex: none; }
+.app .ficha .bajo { margin: 0; color: var(--texto2); }
+.app .ft div > span { color: var(--texto-pie); }
+.app .faq .info { display: flex; flex-direction: column; gap: 16px; padding: 24px 28px; }
+.app .dat dd a { overflow-wrap: normal; }
+@media (max-width: 860px) {
+  .app .faq .info { padding: 20px 16px; }
+  .app.modo-pronto .ft { padding-bottom: 32px; } /* sin botón flotante ni barra de compra */
+}
+.app .faq .info a:not(.btn) { text-decoration: underline; text-underline-offset: 3px; }
+/* Categorías: tantas columnas como quepan, para no dejar huecos con pocas categorías. */
+@media (min-width: 861px) {
+  .app .cats { grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); }
+}
+/* Portada: filas completas de productos (5 × 2, 4 × 2 o 3 × 3 según el ancho). */
+@media (min-width: 1101px) and (max-width: 1499px) { .app .dest .pc:nth-child(n+9) { display: none; } }
+@media (min-width: 861px) and (max-width: 1100px) { .app .dest .pc:nth-child(n+10) { display: none; } }
+.app .nada { margin-top: 24px; }
+.app .con .dat a { text-decoration: underline; text-underline-offset: 3px; }
+.app .ft a:hover { text-decoration: underline; }
+.app .aviso-demo { padding: 5px var(--g); background: var(--aviso); color: var(--pen-texto); font-size: 14px; }
+.app .foto-dialogo {
+  border: 0;
+  background: transparent;
+  max-width: min(90vw, 90vh);
+  max-height: 90vh;
+  padding: 0;
+  border-radius: 20px;
+}
+.foto-dialogo::backdrop { background: rgb(var(--rgb-oscuro) / 0.94); }
+.foto-dialogo img { display: block; max-width: 100%; max-height: 90vh; object-fit: contain; }
+.app .cta .btn { text-align: center; }
+.app .band.s0 { padding-top: 0; }
+.app .aviso-demo + .band:not(.con) { padding-top: 20px; }
+.app .bus.bd { min-width: 0; }
+.app .ad {
+  display: grid;
+  height: auto;
+  min-height: 176px;
+  width: 100%;
+  visibility: visible;
+  font: inherit;
+}
+.app .ad .ai { position: relative; min-height: 176px; }
+.app .ad .ai img { position: absolute; inset: 0; }
+.app .ad .at { padding-block: 14px; }
+.app .ad .at em { background: var(--orange); border-color: transparent; color: var(--sobre-color); }
+.app .pub .pt { min-height: 44px; }
+.app .controles-publicidad [data-pausa] span { display: flex; }
+.app .demo-anuncio { border: 0; color: var(--ink); padding-top: 18px; }
+.app .demo-anuncio::backdrop { background: rgb(var(--rgb-oscuro) / 0.63); }
+.app .demo-anuncio form { align-self: end; }
+@media (prefers-reduced-motion: no-preference) {
+  .pub:has(.controles-publicidad) .ad:not([hidden]) { animation: deslizar .4s ease-out; }
+  @keyframes deslizar {
+    from { opacity: .5; transform: translateX(20px); }
+    to { opacity: 1; transform: translateX(0); }
+  }
+}
+@media (max-width: 860px) {
+  .app .conbar, .app .ficha { scroll-margin-bottom: 84px; }
+  .app .bar { padding-bottom: max(10px, env(safe-area-inset-bottom)); }
+  .app .aviso-demo + .band:not(.con) { padding-top: 8px; }
+  .app .foto-dialogo .cx { top: 10px; right: 10px; }
+  .app .btn { white-space: normal; text-align: center; }
+  .app .ad, .app .ad .ai { min-height: 158px; }
+  .app .demo-anuncio { width: min(520px, calc(100% - 32px)); border-radius: 24px; }
+}
+@media (max-width: 380px) {
+  .fg { grid-template-columns: 1fr; }
+  .can { width: fit-content; }
+  .app .bar .btn { padding-inline: 8px; }
+}
