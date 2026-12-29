@@ -139,3 +139,76 @@
   .app .franja { padding-top: 16px; }
   .app .fr-marco { aspect-ratio: 6 / 7; border-radius: 16px; }
 }
+
+
+/* LETRAS 11: tamaños de letra más pequeños en toda la tienda. Para volver atrás, borrar desde aquí hasta «FIN LETRAS 11». */
+@media (min-width: 861px) {
+  .app { font-size: 16px; }
+  .app h1 { font-size: 34px; }
+  .app h2 { font-size: 25px; }
+  .app h3 { font-size: 19px; }
+  .app .hero h1 { font-size: 46px; line-height: 1.06; }
+  .app .sim h1 { font-size: 34px; }
+  .app .hero .tx { font-size: 17px; }
+  .app .nv a, .app .btn, .app .tab, .app .ft, .app .in { font-size: 15px; }
+  .app .xl, .app .pronto.xl { font-size: 16px; }
+  .app label, .app .miga, .app .pc .mute, .app .cu, .app .cop, .app .amp { font-size: 14px; }
+  .app .cat b { font-size: 17px; }
+  .app .pc b { font-size: 16px; }
+  .app .pc strong { font-size: 21px; }
+  .app .pre { font-size: 38px; }
+  .app .cif { font-size: 40px; }
+  .app .pasos i { font-size: 36px; }
+  .app .res .tot { font-size: 18px; }
+  .app summary { font-size: 16px; }
+  .app .sob p { font-size: 17px; }
+  .app .caj h2 { font-size: 22px; }
+}
+@media (min-width: 861px) and (max-width: 1100px) {
+  .app .hero h1 { font-size: 42px; }
+  .app .sim h1 { font-size: 34px; }
+}
+@media (max-width: 860px) {
+  .app h1 { font-size: 28px; }
+  .app h2 { font-size: 22px; }
+  .app h3 { font-size: 18px; }
+  .app .hero h1 { font-size: 31px; }
+  .app .sim h1 { font-size: 28px; }
+  .app .hero .tx { font-size: 16px; }
+  .app .mmov a { font-size: 19px; }
+  .app .xl, .app .pronto.xl { font-size: 16px; }
+  .app .cat b, .app .pc b { font-size: 15px; }
+  .app .pc .mute, .app label, .app .miga, .app .cu, .app .cop, .app .amp { font-size: 14px; }
+  .app .pc strong { font-size: 19px; }
+  .app .pre { font-size: 34px; }
+  .app .cif { font-size: 34px; }
+  .app .pasos i { font-size: 30px; }
+  .app .res .tot { font-size: 18px; }
+  .app summary { font-size: 16px; }
+  .app .sob p { font-size: 16px; }
+  .app .bar b { font-size: 20px; }
+  .app .caj h2 { font-size: 22px; }
+}
+/* Páginas legales: mismo encabezado, pie, fondo y letras que el resto de la tienda. */
+.app .legal { max-width: 860px; background: var(--blanco); border-radius: 20px; padding: 32px 40px 36px; box-shadow: var(--sombra); }
+.app .legal h2 { font-size: 19px; line-height: 1.3; margin: 28px 0 8px; }
+.app .legal p, .app .legal ul { margin: 0 0 12px; color: var(--texto2); }
+.app .legal ul { padding-left: 22px; }
+.app .legal li { margin-bottom: 4px; }
+.app .legal .fecha { margin: 6px 0 20px; font-size: 14px; color: var(--mute); }
+.app .legal p a { color: var(--navy); text-decoration: underline; text-underline-offset: 3px; }
+.app .legal .btn { margin-top: 16px; }
+@media (max-width: 860px) {
+  .app .legal { padding: 20px 16px 24px; }
+  .app .legal h2 { font-size: 18px; }
+}
+/* FIN LETRAS 11 */
+
+/* FRANJA 11: publicidad menos alta (20:3 en computadora y 18:17 hasta 860 px). */
+.app .fr-marco { aspect-ratio: 20 / 3; }
+.app .fr-boton { left: 5.94%; top: 61.25%; font-size: 1.5cqw; }
+@media (max-width: 860px) {
+  .app .fr-marco { aspect-ratio: 18 / 17; }
+  .app .fr-boton { left: 8.33%; top: 76.2%; font-size: 4.26cqw; }
+}
+/* FIN FRANJA 11 */

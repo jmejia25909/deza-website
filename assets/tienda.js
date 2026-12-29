@@ -90,7 +90,7 @@ function ficha(seccion) {
 }
 
 // Franja de publicidad. El sitio es estático: las fechas se vuelven a comprobar aquí con la hora de Ecuador.
-// No cuenta clics ni guarda nada en el navegador.
+// Solo se recuerda el índice inicial para alternarlo en la visita siguiente.
 function hoyEcuador() {
   return new Date(Date.now() - 5 * 60 * 60 * 1000).toISOString().slice(0, 10); // UTC-5, sin horario de verano
 }
@@ -127,7 +127,12 @@ function publicidad(seccion) {
 
   const pausa = seccion.querySelector("[data-pausa]");
   const movimiento = matchMedia("(prefers-reduced-motion: reduce)");
-  let indice = Math.floor(Math.random() * diapos.length); // empieza por uno al azar en cada visita
+  let indice = Math.floor(Math.random() * diapos.length);
+  try {
+    const anterior = sessionStorage.getItem("deza.inicio");
+    if (anterior !== null) indice = (Number(anterior) + 1) % diapos.length || 0;
+    sessionStorage.setItem("deza.inicio", String(indice));
+  } catch { /* almacenamiento bloqueado */ }
   let pausado = false;
   let cursor = false;
   let temporizador;
@@ -220,4 +225,65 @@ const seccionFicha = document.querySelector("[data-ficha]");
 const seccionPublicidad = document.querySelector("[data-publicidad]");
 if (seccionListado) listado(seccionListado);
 if (seccionFicha) ficha(seccionFicha);
-if (seccionPublicidad) publicidad(seccionPublicidad);
+async function cargarAnuncios(seccion) {
+  const marco = seccion.querySelector("[data-marco]");
+  const propio = marco.querySelector(".fr-propio");
+  const controles = seccion.querySelector("[data-controles]");
+  const puntos = controles.querySelector(".fr-puntos");
+  const hoy = hoyEcuador();
+  const dia = s => typeof s === "string" && /^\d{4}-\d\d-\d\d$/.test(s) &&
+    !isNaN(Date.parse(s)) && new Date(s).toISOString().slice(0,10) === s;
+  const imagen = s => typeof s === "string" && /^publicidad\/[a-f0-9]{64}(?:-s)?\.jpg$/.test(s);
+  const dias = [];
+  try {
+    const respuesta = await fetch("publicidad/anuncios.json", {cache:"no-cache",signal:AbortSignal.timeout(5500)});
+    if (!respuesta.ok) throw Error();
+    const {anuncios,version} = await respuesta.json();
+    if (!version || !Array.isArray(anuncios) || anuncios.length > 6) throw Error();
+    for (const a of anuncios) {
+      if (typeof a.whatsapp !== "string" || !/^5939\d{8}$/.test(a.whatsapp) ||
+          ![a.nombre,a.textoAlternativo,a.mensaje].every(s=>typeof s==="string" && s.trim()) ||
+          ![a.computadora,a.computadoraMenor,a.celular,a.celularMenor].every(imagen) ||
+          !dia(a.inicio) || (a.fin !== null && (!dia(a.fin) || a.fin < a.inicio))) throw Error();
+      if (a.inicio > hoy || (a.fin && a.fin < hoy)) continue;
+      const diaAnuncio = document.createElement("div");
+      diaAnuncio.className = "fr-dia";
+      diaAnuncio.hidden = true;
+      diaAnuncio.dataset.anuncio = String(dias.length+1);
+      diaAnuncio.dataset.inicio = a.inicio;
+      diaAnuncio.dataset.fin = a.fin || "";
+      diaAnuncio.setAttribute("role","group");
+      diaAnuncio.setAttribute("aria-roledescription","anuncio");
+      diaAnuncio.setAttribute("aria-label",`Anuncio 1 de 1: ${a.nombre}`);
+      const enlace = document.createElement("a");
+      enlace.href = new URL(a.whatsapp, "https://wa.me").href + "?text=" + encodeURIComponent(a.mensaje).replace(/[!'()*]/g,c=>"%"+c.charCodeAt(0).toString(16).toUpperCase());
+      enlace.target = "_blank";
+      enlace.rel = "noopener noreferrer nofollow sponsored";
+      const picture = propio.querySelector("picture").cloneNode(true);
+      picture.querySelector("source").srcset = `${a.celularMenor} 540w, ${a.celular} 1080w`;
+      const img = picture.querySelector("img");
+      img.alt = a.textoAlternativo;
+      img.srcset = `${a.computadoraMenor} 1600w, ${a.computadora} 3200w`;
+      img.src = a.computadoraMenor;
+      enlace.append(picture);
+      diaAnuncio.append(enlace);
+      dias.push(diaAnuncio);
+    }
+  } catch { dias.length = 0; }
+  if (dias.length < 6) dias.push(propio);
+  marco.replaceChildren(...dias);
+  puntos.replaceChildren(...dias.map((d,i)=>{
+    const boton=document.createElement("button");
+    boton.type="button";
+    boton.className="fr-punto";
+    boton.dataset.punto="";
+    boton.setAttribute("aria-label",`Ver anuncio ${i+1}: ${d.querySelector("img").alt}`);
+    return boton;
+  }));
+  controles.style.visibility="";
+  publicidad(seccion);
+  const comprobarDia = () => { if (hoyEcuador() !== hoy) location.reload(); };
+  setInterval(comprobarDia, 30000);
+  document.addEventListener("visibilitychange", comprobarDia);
+}
+if (seccionPublicidad) cargarAnuncios(seccionPublicidad);
